@@ -1,0 +1,9 @@
+{
+  "name": "Mock Board Examination",
+  "short_name": "Mock Board",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eef1f5",
+  "theme_color": "#14284b",
+  "icons": [{"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%2314284b'/%3E%3Cpath d='M30 62 L50 30 L70 62 Z' fill='none' stroke='%23c9a227' stroke-width='5'/%3E%3C/svg%3E", "sizes": "any", "type": "image/svg+xml"}]
+}

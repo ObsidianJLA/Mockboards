@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher – Mock Board Examination</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--navy:#14284b;--navy2:#1f3a68;--gold:#c9a227;--bg:#eef1f5;--line:#cfd6e0;--text:#1b2330;--muted:#5d6878;--ok:#2e7d32;--warn:#e08a00;--bad:#c62828}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,Helvetica,sans-serif;color:var(--text);background:var(--bg);font-size:16px}
+  header{background:var(--navy);color:#fff;padding:12px 18px;border-bottom:4px solid var(--gold);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header h1{font-family:Georgia,serif;font-size:19px;margin:0}
+  header a{color:#fff;font-size:14px}
+  header .sp{flex:1}
+  nav.tabs{display:flex;gap:4px;max-width:1200px;margin:14px auto 0;padding:0 18px;flex-wrap:wrap}
+  nav.tabs button{border:1px solid var(--line);border-bottom:none;background:#dde3ec;padding:10px 18px;border-radius:6px 6px 0 0;font:inherit;cursor:pointer;color:var(--navy)}
+  nav.tabs button.on{background:#fff;font-weight:700}
+  main{max-width:1200px;margin:0 auto;padding:0 18px 30px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:0 6px 6px 6px;margin-bottom:18px}
+  .card h2{margin:0;padding:12px 18px;background:#f6f8fb;border-bottom:1px solid var(--line);font-size:16px;color:var(--navy);text-transform:uppercase;letter-spacing:.5px}
+  .card h3{color:var(--navy);margin:0 0 10px}
+  .body{padding:18px}
+  .btn{border:1px solid var(--navy2);background:var(--navy2);color:#fff;padding:9px 16px;border-radius:4px;font:inherit;cursor:pointer;font-size:15px}
+  .btn.ghost{background:#fff;color:var(--navy2)} .btn.ok{background:var(--ok);border-color:var(--ok)} .btn.danger{background:#fff;color:var(--bad);border-color:var(--bad)}
+  .btn.sm{padding:5px 10px;font-size:13px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .drop{border:2px dashed var(--navy2);border-radius:8px;padding:22px;text-align:center;background:#f7f9fd;cursor:pointer}
+  .drop.over{background:#e6effb}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  label.f{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:3px}
+  input[type=text],input[type=number],input[type=date],input[type=time],input[type=password],input[type=url],select{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:15px;background:#fff}
+  .exam{border:1px solid var(--line);border-left:5px solid var(--navy2);border-radius:6px;padding:14px;margin-bottom:14px}
+  .exam .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .exam .top b{font-size:17px;color:var(--navy)}
+  .chk{display:flex;gap:6px;align-items:center;font-size:14px;margin-top:20px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#f6f8fb;font-size:12px;color:var(--navy);text-transform:uppercase;position:sticky;top:0}
+  tr.bad td{background:#fdecec}
+  tr.click{cursor:pointer} tr.click:hover td{background:#f4f7fc}
+  .msg{padding:10px 14px;border-radius:4px;margin-bottom:12px}
+  .msg.bad{background:#fdecec;color:#8e1c1c} .msg.ok{background:#e3f3e4;color:#1b5e20} .msg.warn{background:#fff3e0;color:#8a4b00} .msg.info{background:#e8eef8;color:#1f3a68}
+  .scroll{max-height:520px;overflow:auto;border:1px solid var(--line)}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff}
+  .tag.a{background:var(--ok)} .tag.x{background:var(--bad)} .tag.u{background:#8a94a6} .tag.w{background:var(--warn)}
+  .muted{color:var(--muted);font-size:14px}
+  .hidden{display:none!important}
+  pre.code{background:#0f1b30;color:#e6edf7;padding:12px;border-radius:4px;font-size:12px;max-height:300px;overflow:auto}
+  ol li{margin-bottom:6px;line-height:1.5}
+  .gate{max-width:420px;margin:60px auto}
+  .stat{display:flex;gap:22px;flex-wrap:wrap;margin:6px 0 14px}
+  .stat div b{display:block;font-size:24px;color:var(--navy)}
+  .opt{padding:3px 8px;border-radius:3px;margin:2px 0;font-size:14px}
+  .opt.right{background:#e3f3e4;color:#1b5e20;font-weight:600}
+  .opt.wrong{background:#fbe4e4;color:#8e1c1c}
+  @media print{header,nav,.bar,.noprint{display:none!important}.card{border:none}}
+</style>
+</head>
+<body>
+<header><h1>Teacher · Mock Board Examination</h1><span class="sp"></span><span id="hdrFile" style="font-size:13px;opacity:.85"></span><a href="index.html">Exam page</a><a href="#" id="lnkLock">Lock</a></header>
+
+<!-- PIN gate -->
+<section class="gate hidden" id="gate"><div class="card" style="border-radius:6px"><h2>Teacher PIN</h2><div class="body">
+  <label class="f" for="pin">Enter your PIN</label><input type="password" id="pin" inputmode="numeric" autocomplete="off">
+  <p class="err" id="pinErr" style="color:var(--bad);min-height:18px"></p><button class="btn" id="btnPin">Unlock</button>
+  <p class="muted">Forgot it? <a href="#" id="lnkForget">Remove the teacher file from this computer</a> and open your saved teacher file again.</p>
+</div></div></section>
+
+<div id="app" class="hidden">
+<nav class="tabs"><button data-t="tExams" class="on">Exams</button><button data-t="tStudents">Students</button><button data-t="tResults">Results</button><button data-t="tSettings">Settings &amp; Google Sheet</button><button data-t="tHelp">Help</button></nav>
+<main>
+
+<!-- EXAMS -->
+<section class="card" id="tExams"><h2>Exams</h2><div class="body">
+  <div class="msg info">Your <b>teacher file</b> holds the questions <i>with</i> the answer key. Keep it private. Students only get <b>questions.js</b>, which has no answers.</div>
+  <div class="bar">
+    <button class="btn ghost" id="btnOpen">Open teacher file</button>
+    <button class="btn ghost" id="btnSaveProj">Save teacher file</button>
+    <span class="sp" style="flex:1"></span>
+    <button class="btn ok" id="btnPublish">Download questions.js for students</button>
+    <input type="file" id="fOpen" accept=".json" class="hidden">
+  </div>
+  <div id="examMsgs"></div>
+  <div id="examList"></div>
+  <h3 style="margin-top:20px">Add an exam from a Word file</h3>
+  <div class="drop" id="drop">Drop a <b>.docx</b> or <b>.txt</b> file here, or click to choose one<input type="file" id="fWord" accept=".docx,.txt" multiple class="hidden"></div>
+  <div id="importBox"></div>
+</div></section>
+
+<!-- RESULTS -->
+<section class="card hidden" id="tResults"><h2>Results</h2><div class="body">
+  <div class="bar">
+    <button class="btn" id="btnFetch">Get results from Google Sheet</button>
+    <button class="btn ghost" id="btnImportRes">Import results file(s)</button>
+    <input type="file" id="fRes" accept=".json" multiple class="hidden">
+    <span class="sp" style="flex:1"></span>
+    <button class="btn ghost" id="btnCsv">Download scores (CSV)</button>
+    <button class="btn ghost" id="btnCsvAns">Download answers (CSV)</button>
+  </div>
+  <div id="resMsgs"></div>
+  <div class="grid" style="max-width:720px;margin-bottom:12px">
+    <div><label class="f" for="resExam">Exam</label><select id="resExam"></select></div>
+    <div><label class="f" for="resFind">Search name / number</label><input type="text" id="resFind"></div>
+  </div>
+  <div id="resStats"></div>
+  <div class="scroll"><table><thead><tr><th>Student no.</th><th>Name</th><th>Exam</th><th>Score</th><th>%</th><th>Result</th><th>Answered</th><th>Submitted</th><th>Receipt</th><th>From</th></tr></thead><tbody id="resBody"></tbody></table></div>
+  <div id="resDetail" style="margin-top:18px"></div>
+  <h3 style="margin-top:26px">Results stored on this computer</h3>
+  <p class="muted">Use these on each exam-room PC that has no internet: export, carry the file to your computer, then import it above.</p>
+  <div class="bar"><button class="btn ghost" id="btnExportLocal">Export this computer's results</button><button class="btn danger" id="btnClearLocal">Clear this computer's results</button><span class="muted" id="localInfo"></span></div>
+</div></section>
+
+<!-- STUDENTS -->
+<section class="card hidden" id="tStudents"><h2>Students (class list)</h2><div class="body">
+  <div class="msg info">When this list has students, <b>only they can log in</b>, using their student number and PIN. Names are not stored in the website files. Only a scrambled code goes there, so nobody can read your class list from the website. Leave the list empty to let anyone log in with their name.</div>
+  <h3>Add students</h3>
+  <p class="muted">Copy three columns from Excel (<b>Student no. · Name · Section</b>) and paste them below, or upload a .csv file. Students already on the list keep their PIN.</p>
+  <textarea id="rosterIn" rows="6" style="width:100%;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:4px" placeholder="2023-00123	Dela Cruz, Juan P.	BSChem 3A&#10;2023-00124	Reyes, Ana M.	BSChem 3A"></textarea>
+  <div class="bar" style="margin-top:8px"><button class="btn" id="btnRosterAdd">Add to list</button><button class="btn ghost" id="btnRosterCsv">Upload .csv</button><input type="file" id="fRoster" accept=".csv,.txt" class="hidden"></div>
+  <div id="rosterMsgs"></div>
+  <div class="bar" style="margin-top:18px"><b id="rosterCount"></b><span style="flex:1"></span>
+    <input type="text" id="rosterFind" placeholder="Search" style="max-width:220px">
+    <button class="btn ghost" id="btnSlips">Print PIN slips</button><button class="btn ghost" id="btnRosterDl">Download list with PINs (CSV)</button><button class="btn danger" id="btnRosterClear">Clear list</button></div>
+  <div class="scroll"><table><thead><tr><th>Student no.</th><th>Name</th><th>Section</th><th>PIN</th><th></th></tr></thead><tbody id="rosterBody"></tbody></table></div>
+  <p class="muted">After changing the list, click <b>Download questions.js for students</b> (Exams tab) and upload it again. To limit an exam to some sections, fill in <i>Sections</i> on that exam.</p>
+</div></section>
+
+
+<!-- SETTINGS -->
+<section class="card hidden" id="tSettings"><h2>Settings &amp; Google Sheet</h2><div class="body">
+  <h3>Teacher PIN</h3>
+  <div class="grid" style="max-width:520px"><div><label class="f" for="newPin">New PIN (leave blank for none)</label><input type="password" id="newPin" inputmode="numeric" autocomplete="new-password"></div>
+  <div style="align-self:end"><button class="btn ghost" id="btnSetPin">Save PIN</button></div></div>
+  <p class="muted">The PIN locks this page on this computer. It is saved in your teacher file.</p>
+
+  <h3 style="margin-top:24px">Send results to your Google Sheet</h3>
+  <div class="grid" style="max-width:900px">
+    <div style="grid-column:span 2"><label class="f" for="sUrl">Web app address (from Apps Script → Deploy)</label><input type="url" id="sUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
+    <div><label class="f" for="sTok">Secret word (same as in the script)</label><input type="password" id="sTok" autocomplete="off"></div>
+  </div>
+  <div class="bar" style="margin-top:10px"><button class="btn ghost" id="btnSaveSet">Save</button><button class="btn ghost" id="btnTest">Test connection</button><button class="btn" id="btnKeys">Send answer keys to the Sheet</button></div>
+  <div id="setMsgs"></div>
+  <details><summary><b>How to set up the Google Sheet (one time, about 5 minutes)</b></summary>
+    <ol>
+      <li>Go to sheets.google.com and create a blank spreadsheet. Name it, e.g. <i>Mock Board Results</i>.</li>
+      <li>Click <b>Extensions → Apps Script</b>. Delete what is there and paste the script below (<button class="btn sm ghost" id="btnCopyGs">Copy script</button>).</li>
+      <li>In the script, change <code>change-this-secret</code> on the first line to your own secret word. Click 💾 Save.</li>
+      <li>Click <b>Deploy → New deployment</b>. Click the gear ⚙ → <b>Web app</b>. Set <i>Execute as</i>: <b>Me</b>, and <i>Who has access</i>: <b>Anyone</b>. Click <b>Deploy</b>, then <b>Authorize access</b> and allow it with your Google account.</li>
+      <li>Copy the <b>Web app URL</b> and paste it above, with your secret word. Click <b>Save</b>, then <b>Test connection</b>.</li>
+      <li>Click <b>Send answer keys to the Sheet</b> so the Sheet can score submissions too. Do this again whenever you change answers.</li>
+      <li>Download a new <b>questions.js</b> (Exams tab) and put it on the site. From now on, students' answers go to your Sheet, even if they finish offline (sent when the PC reconnects).</li>
+    </ol>
+    <p class="muted">"Anyone" only lets the exam page <i>send</i> answers. Reading results needs your secret word.</p>
+    <pre class="code" id="gsCode"></pre>
+  </details>
+</div></section>
+
+<!-- HELP -->
+<section class="card hidden" id="tHelp"><h2>Help</h2><div class="body">
+  <h3>Exam day</h3>
+  <ol>
+    <li>On the <b>Exams</b> tab, set each exam's code, date, start and end time. You can have as many exams per day as you want; students pick the exam by typing its code.</li>
+    <li>Click <b>Download questions.js for students</b> and put it on the website (or the USB / exam PCs) in place of the old one.</li>
+    <li>Tell students the exam code at the start of each exam. Outside its date and time, the code doesn't work.</li>
+    <li>Students must answer every item before they can submit. They see a receipt, not their score.</li>
+    <li>Open the <b>Results</b> tab to see scores and every student's answers.</li>
+  </ol>
+  <h3>Word file format</h3>
+<pre class="code">Subject: Proteins and Enzymes          (optional)
+
+1. Which amino acid is not chiral?
+a) Alanine   b) Proline
+c) Glycine   d) Valine
+Answer: C
+Explanation: Its side chain is a hydrogen atom.   (optional)</pre>
+  <p class="muted">Instead of <code>Answer:</code> lines you can end the document with a line <b>Answer Key</b> followed by <code>1. C  2. B  3. A …</code>. Typed numbers and Word's automatic numbering both work.</p>
+</div></section>
+</main>
+</div>
+
+<div id="slips" class="hidden"></div>
+<script src="common.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), esc = MB.esc;
+const LET = "abcdef", UP = "ABCDEF";
+const LS_PROJ = "mbx.teacher.v1";
+let P = null;                  // teacher file (questions + answers + settings)
+let pool = [];                 // results gathered: {..., src}
+let curDetail = null;
+
+/* ---------- Read .docx in the browser (no internet needed) ---------- */
+async function unzipEntry(buf, wanted){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= 0; i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("Not a valid .docx file");
+  let p = dv.getUint32(eocd + 16, true); const n = dv.getUint16(eocd + 10, true);
+  for (let k = 0; k < n; k++) {
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+    const off = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+    if (name === wanted) {
+      const lnl = dv.getUint16(off + 26, true), lel = dv.getUint16(off + 28, true);
+      const data = u8.subarray(off + 30 + lnl + lel, off + 30 + lnl + lel + csize);
+      if (method === 0) return new TextDecoder().decode(data);
+      const ds = new DecompressionStream("deflate-raw");
+      const out = new Blob([data]).stream().pipeThrough(ds);
+      return await new Response(out).text();
+    }
+    p += 46 + nl + el + cl;
+  }
+  return null;
+}
+async function docxToLines(buf){
+  const xml = await unzipEntry(buf, "word/document.xml");
+  if (!xml) throw new Error("This .docx has no document text");
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const lines = []; let qCount = 0, cCount = 0;
+  for (const p of doc.getElementsByTagNameNS(W, "p")) {
+    let t = "";
+    const walk = node => { for (const c of node.childNodes) {
+      if (c.namespaceURI === W && c.localName === "t") t += c.textContent;
+      else if (c.namespaceURI === W && (c.localName === "br" || c.localName === "cr")) t += "\n";
+      else if (c.namespaceURI === W && c.localName === "tab") t += " ";
+      else if (c.nodeType === 1 && !(c.namespaceURI === W && (c.localName === "pPr" || c.localName === "rPr"))) walk(c);
+    } };
+    walk(p);
+    // Word automatic numbering: level 0 = question number, level 1 = choice letter
+    const numPr = p.getElementsByTagNameNS(W, "numPr")[0];
+    if (numPr && t.trim() && !/^\s*(correct\s+answer|answer|ans|key|explanation|rationale|reason|subject|topic)\s*[:\-–]/i.test(t)) {
+      const il = numPr.getElementsByTagNameNS(W, "ilvl")[0], lvl = il ? +il.getAttributeNS(W, "val") || 0 : 0;
+      if (lvl === 0 && !/^\s*\d+\s*[.)]/.test(t)) { qCount++; cCount = 0; t = qCount + ". " + t; }
+      else if (lvl >= 1 && !/^\s*[a-fA-F]\s*[.)]/.test(t)) { t = LET[cCount++] + ") " + t; }
+    }
+    lines.push(...t.split("\n"));
+  }
+  return lines;
+}
+
+/* ---------- Turn text into questions ---------- */
+function parse(lines){
+  const items = [], warns = []; let subject = "", cur = null, title = "", keyMode = false; const key = {};
+  const flush = () => { if (cur) items.push(cur); cur = null; };
+  for (let raw of lines) {
+    const line = raw.replace(/\u00a0/g, " ").trim();
+    if (!line) continue;
+    if (/^answer\s*key\b/i.test(line) && !/^answer\s*key\s*[:\-–]\s*[a-f]\s*$/i.test(line)) { flush(); keyMode = true; }
+    if (keyMode) { for (const m of line.matchAll(/(\d+)\s*[.)\-:=]\s*([A-Fa-f])\b/g)) key[+m[1]] = m[2].toLowerCase(); continue; }
+    let m;
+    if ((m = line.match(/^(subject|topic)\s*:\s*(.+)$/i))) { flush(); subject = m[2].trim(); continue; }
+    if ((m = line.match(/^(\d{1,4})\s*[.)]\s+(.*)$/))) { flush(); cur = { n: +m[1], subject, text: m[2], ans: null, explain: "" }; continue; }
+    if (!cur) { if (!items.length && !title) title = line; continue; }
+    if ((m = line.match(/^(correct\s+answer|answer|ans|key)\s*[:\-–]\s*\(?([A-Fa-f])\)?\b/i))) { cur.ans = m[2].toLowerCase(); continue; }
+    if ((m = line.match(/^(explanation|rationale|reason)\s*[:\-–]\s*(.+)$/i))) { cur.explain = m[2]; continue; }
+    cur.text += "\n" + line;
+  }
+  flush();
+  // split stem and choices: find a), b), c)... in order
+  const out = items.map(it => {
+    const text = it.text, pos = []; let from = 0;
+    for (const L of LET) {
+      const re = new RegExp("(^|\\s)\\(?[" + L + L.toUpperCase() + "][.)]\\s+", "g"); re.lastIndex = from;
+      const mm = re.exec(text); if (!mm) break;
+      pos.push({ at: mm.index + mm[1].length, after: mm.index + mm[0].length }); from = mm.index + mm[0].length;
+    }
+    const stem = (pos.length ? text.slice(0, pos[0].at) : text).replace(/\s+/g, " ").trim();
+    const choices = pos.map((p, i) => text.slice(p.after, i + 1 < pos.length ? pos[i + 1].at : undefined).replace(/\s+/g, " ").trim());
+    const letter = it.ans || key[it.n] || null;
+    const problems = [];
+    if (!stem) problems.push("No question text");
+    if (choices.length < 2) problems.push("Fewer than 2 choices found");
+    if (choices.some(c => !c)) problems.push("Empty choice");
+    if (new Set(choices.map(c => c.toLowerCase())).size !== choices.length) problems.push("Two choices are the same");
+    if (!letter) problems.push("No answer given");
+    const answer = letter ? LET.indexOf(letter) : -1;
+    if (letter && answer >= choices.length) problems.push(`Answer ${letter.toUpperCase()} but only ${choices.length} choices`);
+    return { n: it.n, subject: it.subject, q: stem, choices, answer, explain: it.explain, problems };
+  });
+  const seen = {}; out.forEach(i => { if (seen[i.n]) i.problems.push("Number " + i.n + " is used twice"); seen[i.n] = 1; });
+  if (out.length) { const nums = out.map(i => i.n), max = Math.max(...nums); const miss = [];
+    for (let k = 1; k <= max; k++) if (!seen[k]) miss.push(k);
+    if (miss.length) warns.push("Missing question number(s): " + miss.join(", ") + ". Check the Word file for a number typed differently."); }
+  return { title, items: out, warns };
+}
+
+const GS_CODE = "// Mock Board Examination \u2013 results collector for Google Sheets.\n// Paste this into Extensions \u2192 Apps Script of a Google Sheet, then Deploy \u2192 New deployment \u2192 Web app\n// (Execute as: Me, Who has access: Anyone). Change the secret word below first.\nconst SECRET = 'change-this-secret';\n\nconst RESULT_HEADERS = ['Received', 'Receipt', 'Exam ID', 'Exam', 'Student no.', 'Name', 'Score', 'Total', 'Percent', 'Result',\n  'Answered', 'Time up', 'Started', 'Submitted', 'Computer', 'Answers (JSON)'];\n\nfunction sheet_(name, headers) {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  let sh = ss.getSheetByName(name);\n  if (!sh) {\n    sh = ss.insertSheet(name);\n    sh.appendRow(headers);\n    sh.setFrozenRows(1);\n    sh.getRange(1, 1, 1, headers.length).setFontWeight('bold');\n  }\n  return sh;\n}\nfunction out_(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }\nfunction keys_() {\n  const sh = sheet_('Answer keys', ['Exam ID', 'Exam', 'Passing %', 'Answers (JSON)', 'Updated']);\n  const map = {};\n  sh.getDataRange().getValues().slice(1).forEach(r => { if (r[0]) map[r[0]] = { title: r[1], passing: Number(r[2]) || 75, answers: JSON.parse(r[3] || '[]') }; });\n  return map;\n}\nfunction score_(answers, key) {\n  if (!key) return ['', '', '', 'No key yet'];\n  let c = 0;\n  key.answers.forEach((a, i) => { if (answers[i] === a) c++; });\n  const pct = Math.round(c / key.answers.length * 10000) / 100;\n  return [c, key.answers.length, pct, pct >= key.passing ? 'Passed' : 'Failed'];\n}\n\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  lock.waitLock(20000);\n  try {\n    const body = JSON.parse(e.postData.contents);\n    if (body.type === 'submit') {\n      const r = body.result;\n      if (!r || !r.sid || !Array.isArray(r.answers)) return out_({ ok: false, error: 'bad result' });\n      const sh = sheet_('Results', RESULT_HEADERS);\n      const ids = sh.getRange(1, 2, sh.getLastRow(), 1).getValues().flat();\n      if (ids.indexOf(r.sid) === -1) {\n        const s = score_(r.answers, keys_()[r.examId]);\n        sh.appendRow([new Date(), r.sid, r.examId, r.examTitle, String(r.studentNo), r.name, s[0], s[1], s[2], s[3],\n          r.answered, r.auto ? 'yes' : '', new Date(r.startedAt), new Date(r.submittedAt), r.device || '', JSON.stringify(r)]);\n      }\n      return out_({ ok: true });\n    }\n    if (body.type === 'keys') {\n      if (body.token !== SECRET) return out_({ ok: false, error: 'Wrong secret word' });\n      const sh = sheet_('Answer keys', ['Exam ID', 'Exam', 'Passing %', 'Answers (JSON)', 'Updated']);\n      const rows = sh.getDataRange().getValues();\n      body.keys.forEach(k => {\n        const row = [k.examId, k.title, k.passing, JSON.stringify(k.answers), new Date()];\n        const i = rows.findIndex(r => r[0] === k.examId);\n        if (i > 0) sh.getRange(i + 1, 1, 1, row.length).setValues([row]); else { sh.appendRow(row); rows.push(row); }\n      });\n      // Re-score every saved result with the new keys\n      const keys = keys_(), res = sheet_('Results', RESULT_HEADERS), data = res.getDataRange().getValues();\n      let n = 0;\n      for (let i = 1; i < data.length; i++) {\n        const r = JSON.parse(data[i][15] || '{}');\n        if (!r.answers) continue;\n        res.getRange(i + 1, 7, 1, 4).setValues([score_(r.answers, keys[r.examId])]); n++;\n      }\n      return out_({ ok: true, rescored: n });\n    }\n    return out_({ ok: false, error: 'unknown request' });\n  } catch (err) {\n    return out_({ ok: false, error: String(err) });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction doGet(e) {\n  const p = e.parameter || {};\n  if (p.token !== SECRET) return out_({ ok: false, error: 'Wrong secret word' });\n  const sh = sheet_('Results', RESULT_HEADERS);\n  if (p.action === 'ping') return out_({ ok: true, sheet: SpreadsheetApp.getActiveSpreadsheet().getName(), count: Math.max(0, sh.getLastRow() - 1) });\n  if (p.action === 'results') {\n    const data = sh.getDataRange().getValues().slice(1);\n    return out_({ ok: true, results: data.map(r => { try { return JSON.parse(r[15]); } catch (x) { return null; } }).filter(Boolean) });\n  }\n  return out_({ ok: false, error: 'unknown action' });\n}\n";
+
+/* ---------- helpers ---------- */
+function blank(){ return { type: "mockboard-teacher-file", version: 2, settings: { resultsUrl: "", token: "", pinHash: "" }, roster: [], exams: [] }; }
+function persist(){ try { localStorage.setItem(LS_PROJ, JSON.stringify(P)); } catch(e){} $("hdrFile").textContent = `${P.exams.length} exam(s) · not yet saved to a file`; dirty = true; }
+let dirty = false;
+function download(name, text, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type: type || "application/json"})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+async function sha(s){ return MB.sha256("mbx:" + s); }
+async function shaOld(s){ try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("mbx:" + s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join(""); }
+  catch(e){ let h = 0; for (const c of "mbx:" + s) h = (h * 31 + c.charCodeAt(0)) | 0; return "w" + h; } }
+function msg(box, cls, html){ $(box).innerHTML = `<div class="msg ${cls}">${html}</div>`; }
+function slug(t){ return (t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "exam").slice(0, 30) + "-" + MB.newId().toLowerCase(); }
+
+/* ---------- tabs & gate ---------- */
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav.tabs button").forEach(x => x.classList.toggle("on", x === b));
+  ["tExams","tStudents","tResults","tSettings","tHelp"].forEach(t => $(t).classList.toggle("hidden", t !== b.dataset.t));
+  if (b.dataset.t === "tResults") { gatherLocal(); renderResults(); }
+  if (b.dataset.t === "tStudents") renderRoster();
+});
+async function boot(){
+  try { P = JSON.parse(localStorage.getItem(LS_PROJ)); } catch(e){ P = null; }
+  if (!P || P.type !== "mockboard-teacher-file") P = blank();
+  P.roster = P.roster || [];
+  if (P.settings.pinHash) { $("gate").classList.remove("hidden"); $("pin").focus(); }
+  else openApp();
+}
+function openApp(){ $("gate").classList.add("hidden"); $("app").classList.remove("hidden"); renderExams(); loadSettings(); $("hdrFile").textContent = `${P.exams.length} exam(s)`; }
+$("btnPin").onclick = async () => { if (await sha($("pin").value) === P.settings.pinHash) { $("pin").value = ""; openApp(); } else $("pinErr").textContent = "Wrong PIN."; };
+$("pin").onkeydown = e => { if (e.key === "Enter") $("btnPin").click(); };
+$("lnkLock").onclick = e => { e.preventDefault(); if (P.settings.pinHash) { $("app").classList.add("hidden"); $("gate").classList.remove("hidden"); } else alertMsg("Set a PIN in Settings first."); };
+$("lnkForget").onclick = e => { e.preventDefault(); if (confirmBox("Remove the teacher file (questions and answer key) from this computer? Your saved teacher file and students' results are not affected.")) { localStorage.removeItem(LS_PROJ); location.reload(); } };
+function confirmBox(t){ return window.confirm(t); }
+function alertMsg(t){ window.alert(t); }
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- EXAMS ---------- */
+const FIELDS = [["title","Exam title","text",2],["code","Exam code","text",1],["date","Date (blank = any day)","date",1],["start","Opens at","time",1],["end","Closes at","time",1],["minutes","Minutes","number",1],["passing","Passing %","number",1],["sections","Sections (blank = all)","text",2]];
+function renderExams(){
+  if (!P.exams.length) { $("examList").innerHTML = `<p class="muted">No exams yet. Open your teacher file, or add an exam from a Word file below.</p>`; return; }
+  const sorted = P.exams.map((e,i) => [e,i]).sort((a,b) => ((a[0].date||"9")+(a[0].start||"")).localeCompare((b[0].date||"9")+(b[0].start||"")));
+  $("examList").innerHTML = sorted.map(([e,i]) => `<div class="exam" data-i="${i}">
+    <div class="top"><b>${esc(e.title)}</b><span class="muted">${e.items.length} items · ${esc(MB.schedText(e))} · code <b>${esc(e.code)}</b></span></div>
+    <div class="grid">${FIELDS.map(([k,l,t,span]) => `<div style="grid-column:span ${span}"><label class="f">${l}</label><input type="${t}" data-k="${k}" value="${esc(Array.isArray(e[k]) ? e[k].join(", ") : (e[k] ?? ""))}"></div>`).join("")}
+      <label class="chk"><input type="checkbox" data-k="shuffleQ" ${e.shuffleQ!==false?"checked":""}> Shuffle question order</label>
+      <label class="chk"><input type="checkbox" data-k="shuffleC" ${e.shuffleC!==false?"checked":""}> Shuffle choices</label></div>
+    <div class="bar" style="margin:12px 0 0"><button class="btn sm ghost" data-a="view">Show questions &amp; answers</button><button class="btn sm ghost" data-a="dup">Duplicate</button><button class="btn sm danger" data-a="rm">Remove</button></div>
+    <div class="qv"></div></div>`).join("");
+  $("examList").querySelectorAll(".exam").forEach(box => {
+    const e = P.exams[+box.dataset.i];
+    box.querySelectorAll("input[data-k]").forEach(inp => inp.onchange = () => {
+      const k = inp.dataset.k; let v = inp.type === "checkbox" ? inp.checked : inp.value.trim();
+      if (k === "code") v = v.toUpperCase().replace(/\s+/g, "");
+      if (k === "sections") v = v.split(/[,;]/).map(s => s.trim()).filter(Boolean);
+      if (k === "minutes" || k === "passing") v = Math.max(1, parseInt(v) || (k === "minutes" ? 60 : 75));
+      e[k] = v; persist(); checkExams();
+      if (inp.type !== "checkbox") inp.value = Array.isArray(v) ? v.join(", ") : v;
+      box.querySelector(".top").innerHTML = `<b>${esc(e.title)}</b><span class="muted">${e.items.length} items · ${esc(MB.schedText(e))} · code <b>${esc(e.code)}</b></span>`;
+    });
+    box.querySelector('[data-a="view"]').onclick = ev => { const qv = box.querySelector(".qv");
+      if (qv.innerHTML) { qv.innerHTML = ""; ev.target.textContent = "Show questions & answers"; return; }
+      ev.target.textContent = "Hide questions";
+      qv.innerHTML = `<div class="scroll" style="margin-top:10px"><table><thead><tr><th>#</th><th>Subject</th><th>Question</th><th>Choices</th><th>Answer</th></tr></thead><tbody>${e.items.map((it,k) =>
+        `<tr><td>${k+1}</td><td>${esc(it.subject)}</td><td>${esc(it.q)}</td><td>${it.choices.map((c,j) => (j===it.answer?"<b>":"")+UP[j]+". "+esc(c)+(j===it.answer?"</b>":"")).join("<br>")}</td>
+        <td><select data-q="${k}">${it.choices.map((_,j) => `<option value="${j}" ${j===it.answer?"selected":""}>${UP[j]}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table></div>
+        <p class="muted">You can change an answer here. Re-send answer keys to the Sheet afterwards.</p>`;
+      qv.querySelectorAll("select[data-q]").forEach(s => s.onchange = () => { e.items[+s.dataset.q].answer = +s.value; persist(); });
+    };
+    box.querySelector('[data-a="dup"]').onclick = () => { const c = JSON.parse(JSON.stringify(e)); c.id = slug(c.title); c.title += " (copy)"; c.code = (c.code || "EXAM") + "-2"; P.exams.push(c); persist(); renderExams(); checkExams(); };
+    box.querySelector('[data-a="rm"]').onclick = () => { if (confirmBox(`Remove "${e.title}"? Results already collected stay, but can't be scored without this exam's answer key.`)) { P.exams.splice(+box.dataset.i, 1); persist(); renderExams(); checkExams(); } };
+  });
+}
+function checkExams(){
+  const errs = [], codes = {};
+  P.exams.forEach(e => {
+    if (!e.code) errs.push(`"${e.title}" has no exam code.`);
+    else if (codes[e.code]) errs.push(`Code ${e.code} is used by two exams.`); codes[e.code] = 1;
+    if ((e.start || e.end) && !e.date) errs.push(`"${e.title}" has a time but no date.`);
+    if (e.start && e.end && e.end <= e.start) errs.push(`"${e.title}" closes before it opens.`);
+  });
+  $("examMsgs").innerHTML = errs.map(x => `<div class="msg bad">${esc(x)}</div>`).join("");
+  return !errs.length;
+}
+$("btnPublish").onclick = () => {
+  if (!P.exams.length) return msg("examMsgs", "bad", "There are no exams to publish yet.");
+  if (!checkExams()) return;
+  const pub = { version: 2, updated: today(), settings: { resultsUrl: P.settings.resultsUrl || "", roster: (P.roster || []).length ? MB.publicRoster(P.roster) : null },
+    exams: P.exams.map(e => ({ id: e.id, title: e.title, code: e.code, date: e.date || "", start: e.start || "", end: e.end || "", sections: e.sections || [], minutes: e.minutes, passing: e.passing,
+      shuffleQ: e.shuffleQ !== false, shuffleC: e.shuffleC !== false, items: e.items.map(i => ({ subject: i.subject, q: i.q, choices: i.choices })) })) };
+  download("questions.js", `// Exam questions for students (no answer key inside). Made with teacher.html on ${today()}.\nwindow.QUESTION_BANK = ${JSON.stringify(pub, null, 1)};\n`, "text/javascript");
+  msg("examMsgs", "ok", `Saved <b>questions.js</b> (${P.exams.length} exam(s), no answers inside). Put it in the website folder in place of the old one, then upload it to your host. ${P.settings.resultsUrl ? "Results will go to your Google Sheet." : "No Google Sheet is set, so results stay on each computer."} ${(P.roster || []).length ? `Only the ${P.roster.length} students on your class list can log in.` : "Anyone can log in (no class list)."}`);
+};
+$("btnSaveProj").onclick = () => { download(`teacher-file-${today()}.json`, JSON.stringify(P, null, 1)); dirty = false; $("hdrFile").textContent = `${P.exams.length} exam(s) · saved`;
+  msg("examMsgs", "ok", "Teacher file saved. Keep it somewhere private (your laptop or Google Drive), not in the website folder."); };
+$("btnOpen").onclick = () => $("fOpen").click();
+$("fOpen").onchange = async ev => { const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
+  try { const j = JSON.parse(await f.text()); if (j.type !== "mockboard-teacher-file" || !Array.isArray(j.exams)) throw 0;
+    if (P.exams.length && !confirmBox("Replace the exams on this page with the ones in this file?")) return;
+    j.settings = Object.assign({ resultsUrl: "", token: "", pinHash: "" }, j.settings); j.roster = j.roster || []; P = j; persist(); dirty = false; renderExams(); loadSettings(); checkExams(); msg("examMsgs", "ok", `Opened ${esc(f.name)}: ${P.exams.length} exam(s).`); }
+  catch(e){ msg("examMsgs", "bad", "That file is not a teacher file."); } };
+
+/* Word import */
+let pending = null;
+async function addWord(f){
+  try {
+    const lines = /\.txt$/i.test(f.name) ? (await f.text()).split(/\r?\n/) : await docxToLines(await f.arrayBuffer());
+    const r = parse(lines);
+    if (!r.items.length) throw new Error("No numbered questions were found. Questions must start with a number like \"1.\" or \"1)\".");
+    pending = { name: f.name, ...r };
+    const bad = r.items.filter(i => i.problems.length);
+    $("importBox").innerHTML = `<div class="exam" style="margin-top:14px;border-left-color:var(--gold)"><div class="top"><b>Check: ${esc(f.name)}</b><span class="muted">${r.items.length} questions found</span></div>
+      ${bad.length ? `<div class="msg bad"><b>${bad.length} question(s) have problems</b> (red rows). Fix them in Word and drop the file again, or add the exam without them.</div>` : `<div class="msg ok">All ${r.items.length} questions look good.</div>`}
+      ${r.warns.map(w => `<div class="msg warn">${esc(w)}</div>`).join("")}
+      <div class="grid"><div style="grid-column:span 2"><label class="f">Exam title</label><input type="text" id="impTitle" value="${esc(r.title || f.name.replace(/\.(docx|txt)$/i, ""))}"></div>
+        <div><label class="f">Exam code</label><input type="text" id="impCode" placeholder="e.g. BIO-1"></div><div><label class="f">Minutes</label><input type="number" id="impMin" value="${Math.max(10, Math.round(r.items.length * 1.2))}"></div></div>
+      <div class="bar" style="margin:12px 0"><button class="btn ok" id="btnAddExam">Add exam${bad.length ? ` (${r.items.length - bad.length} good questions)` : ""}</button><button class="btn ghost" id="btnCancelImp">Cancel</button></div>
+      <div class="scroll"><table><thead><tr><th>#</th><th>Subject</th><th>Question</th><th>Choices</th><th>Ans</th><th>Problem</th></tr></thead><tbody>
+      ${r.items.map(i => `<tr class="${i.problems.length ? "bad" : ""}"><td>${i.n}</td><td>${esc(i.subject || "—")}</td><td>${esc(i.q)}</td><td>${i.choices.map((c,k) => UP[k] + ". " + esc(c)).join("<br>")}</td>
+        <td>${i.answer >= 0 && i.choices[i.answer] ? "<b>" + UP[i.answer] + "</b>" : "—"}</td><td>${esc(i.problems.join("; "))}</td></tr>`).join("")}</tbody></table></div></div>`;
+    $("btnCancelImp").onclick = () => { pending = null; $("importBox").innerHTML = ""; };
+    $("btnAddExam").onclick = () => {
+      const good = pending.items.filter(i => !i.problems.length);
+      if (!good.length) return alertMsg("There are no usable questions in this file.");
+      const title = $("impTitle").value.trim() || "Exam", code = ($("impCode").value.trim() || title.replace(/[^A-Za-z0-9]/g, "").slice(0, 6) + "-" + (P.exams.length + 1)).toUpperCase().replace(/\s+/g, "");
+      P.exams.push({ id: slug(title), title, code, date: "", start: "", end: "", minutes: Math.max(1, parseInt($("impMin").value) || 60), passing: 75, shuffleQ: true, shuffleC: true,
+        items: good.map(i => ({ subject: i.subject || "General", q: i.q, choices: i.choices, answer: i.answer, explain: i.explain || "" })) });
+      persist(); pending = null; $("importBox").innerHTML = ""; renderExams(); checkExams();
+      msg("examMsgs", "ok", `Added "${esc(title)}" with ${good.length} questions. Set its date and time above, then download questions.js.`);
+    };
+  } catch (e) { $("importBox").innerHTML = `<div class="msg bad" style="margin-top:12px">${esc(f.name)}: ${esc(e.message)}</div>`; }
+}
+const drop = $("drop");
+drop.onclick = () => $("fWord").click();
+$("fWord").onchange = async e => { for (const f of e.target.files) await addWord(f); e.target.value = ""; };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = async e => { e.preventDefault(); drop.classList.remove("over"); for (const f of e.dataTransfer.files) await addWord(f); };
+
+/* ---------- RESULTS ---------- */
+function addPool(list, src){ let n = 0; for (const r of list) { if (!r || !r.sid || !Array.isArray(r.answers)) continue; if (!pool.some(x => x.sid === r.sid)) { pool.push({ ...r, src }); n++; } } return n; }
+function gatherLocal(){ addPool(MB.results(), "This computer"); const l = MB.results(); $("localInfo").textContent = `${l.length} result(s) on this computer`; }
+function score(r){
+  const e = P.exams.find(x => x.id === r.examId);
+  if (!e) return null;
+  let c = 0; const bySub = {};
+  e.items.forEach((it,k) => { const s = it.subject || "General"; bySub[s] = bySub[s] || {c:0,t:0}; bySub[s].t++; if (r.answers[k] === it.answer) { c++; bySub[s].c++; } });
+  const pct = Math.round(c / e.items.length * 10000) / 100;
+  return { exam: e, correct: c, total: e.items.length, pct, pass: pct >= (e.passing || 75), bySub };
+}
+const official = r => { const s = (P.roster || []).find(x => MB.normNo(x.no) === MB.normNo(r.studentNo)); return s ? s.name : r.name; };
+function filtered(){
+  const ex = $("resExam").value, q = $("resFind").value.trim().toLowerCase();
+  return pool.filter(r => (!ex || r.examId === ex) && (!q || (official(r) + " " + r.studentNo).toLowerCase().includes(q)))
+             .sort((a,b) => (a.examTitle||"").localeCompare(b.examTitle||"") || official(a).localeCompare(official(b)));
+}
+function renderResults(){
+  const ids = [...new Set(pool.map(r => r.examId))], cur = $("resExam").value;
+  $("resExam").innerHTML = `<option value="">All exams (${pool.length})</option>` + ids.map(id => { const r = pool.find(x => x.examId === id), e = P.exams.find(x => x.id === id);
+    return `<option value="${esc(id)}" ${id===cur?"selected":""}>${esc(e ? e.title : r.examTitle)} (${pool.filter(x => x.examId === id).length})</option>`; }).join("");
+  const rows = filtered();
+  const sc = rows.map(score).filter(Boolean);
+  $("resStats").innerHTML = rows.length ? `<div class="stat"><div><b>${rows.length}</b>submissions</div>${sc.length ? `<div><b>${(sc.reduce((s,x) => s + x.pct, 0) / sc.length).toFixed(1)}%</b>average</div>
+    <div><b>${sc.filter(x => x.pass).length}</b>passed</div><div><b>${Math.max(...sc.map(x => x.pct))}%</b>highest</div>` : ""}
+    ${rows.length - sc.length ? `<div><b style="color:var(--bad)">${rows.length - sc.length}</b>can't score (exam not in teacher file)</div>` : ""}</div>
+    ${$("resExam").value && sc.length ? `<button class="btn sm ghost noprint" id="btnItems">Item analysis for this exam</button>` : ""}` : "";
+  $("resBody").innerHTML = rows.map(r => { const s = score(r);
+    return `<tr class="click" data-sid="${esc(r.sid)}"><td>${esc(r.studentNo)}</td><td>${esc(official(r))}</td><td>${esc(s ? s.exam.title : r.examTitle)}</td>
+      <td>${s ? s.correct + " / " + s.total : "—"}</td><td>${s ? s.pct + "%" : "—"}</td><td>${s ? (s.pass ? '<span class="tag a">Passed</span>' : '<span class="tag x">Failed</span>') : '<span class="tag u">No key</span>'}</td>
+      <td>${r.answered} / ${r.total}${r.auto ? ' <span class="tag w">time up</span>' : ""}</td><td>${new Date(r.submittedAt).toLocaleString()}</td><td style="font-family:monospace">${esc(r.sid)}</td><td>${esc(r.src)}</td></tr>`; }).join("")
+    || `<tr><td colspan="10" class="muted" style="text-align:center">No results yet. Get them from your Google Sheet, or import results files from exam PCs.</td></tr>`;
+  $("resBody").querySelectorAll("tr.click").forEach(tr => tr.onclick = () => detail(tr.dataset.sid));
+  if ($("btnItems")) $("btnItems").onclick = itemAnalysis;
+}
+function detail(sid){
+  const r = pool.find(x => x.sid === sid), s = score(r);
+  if (!s) { $("resDetail").innerHTML = `<div class="msg warn">This exam's answer key is not in your teacher file, so it can't be scored. Open the teacher file that has "${esc(r.examTitle)}".</div>`; return; }
+  $("resDetail").innerHTML = `<div class="exam"><div class="top"><b>${esc(official(r))} · ${esc(r.studentNo)}</b><span><button class="btn sm ghost noprint" onclick="window.print()">Print</button> <button class="btn sm ghost noprint" id="btnCloseDet">Close</button></span></div>
+    <div class="stat"><div><b>${s.pct}%</b>${s.correct} of ${s.total} correct</div><div><b>${s.pass ? "Passed" : "Failed"}</b>passing ${s.exam.passing}%</div>
+      <div><b>${Math.round((r.submittedAt - r.startedAt) / 60000)} min</b>time used</div><div><b>${esc(r.device || "—")}</b>computer</div></div>
+    <table style="max-width:640px;margin-bottom:14px"><thead><tr><th>Subject</th><th>Correct</th><th>Rating</th></tr></thead><tbody>${Object.entries(s.bySub).map(([k,v]) => `<tr><td>${esc(k)}</td><td>${v.c} / ${v.t}</td><td>${(v.c / v.t * 100).toFixed(1)}%</td></tr>`).join("")}</tbody></table>
+    ${s.exam.items.map((it,k) => { const a = r.answers[k], ok = a === it.answer;
+      return `<div style="border-top:1px solid var(--line);padding:10px 0"><b>${k+1}. ${esc(it.q)}</b> ${ok ? '<span class="tag a">Correct</span>' : a == null ? '<span class="tag u">No answer</span>' : '<span class="tag x">Wrong</span>'}
+        ${it.choices.map((c,j) => `<div class="opt ${j===it.answer?"right":(j===a?"wrong":"")}">${UP[j]}. ${esc(c)}${j===a?" ← student's answer":""}</div>`).join("")}</div>`; }).join("")}</div>`;
+  $("btnCloseDet").onclick = () => $("resDetail").innerHTML = "";
+  $("resDetail").scrollIntoView({ behavior: "smooth" });
+}
+function itemAnalysis(){
+  const rows = filtered(), e = P.exams.find(x => x.id === $("resExam").value); if (!e) return;
+  $("resDetail").innerHTML = `<div class="exam"><div class="top"><b>Item analysis · ${esc(e.title)} · ${rows.length} students</b><button class="btn sm ghost noprint" id="btnCloseDet">Close</button></div>
+    <p class="muted">Items most students got wrong are listed first. Check these for a wrong key or unclear wording.</p>
+    <div class="scroll"><table><thead><tr><th>#</th><th>Question</th><th>Key</th><th>% correct</th><th>Picked A / B / C / D…</th></tr></thead><tbody>${
+    e.items.map((it,k) => { const cnt = it.choices.map((_,j) => rows.filter(r => r.answers[k] === j).length), pc = rows.length ? cnt[it.answer] / rows.length * 100 : 0;
+      return { k, it, cnt, pc }; }).sort((a,b) => a.pc - b.pc).map(({k,it,cnt,pc}) =>
+      `<tr><td>${k+1}</td><td>${esc(it.q.length > 110 ? it.q.slice(0,110) + "…" : it.q)}</td><td><b>${UP[it.answer]}</b></td><td style="color:${pc < 40 ? "var(--bad)" : "inherit"}"><b>${pc.toFixed(0)}%</b></td><td>${cnt.map((c,j) => (j===it.answer?"<b>":"")+UP[j]+": "+c+(j===it.answer?"</b>":"")).join(" · ")}</td></tr>`).join("")}</tbody></table></div></div>`;
+  $("btnCloseDet").onclick = () => $("resDetail").innerHTML = "";
+}
+$("resExam").onchange = () => { $("resDetail").innerHTML = ""; renderResults(); };
+$("resFind").oninput = renderResults;
+const csvCell = v => { v = String(v ?? ""); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+$("btnCsv").onclick = () => { const rows = filtered(); if (!rows.length) return;
+  const lines = [["Student no.","Name","Exam","Correct","Total","Percent","Result","Answered","Time up","Submitted","Receipt","Computer"]];
+  rows.forEach(r => { const s = score(r); lines.push([r.studentNo, official(r), s ? s.exam.title : r.examTitle, s ? s.correct : "", s ? s.total : r.total, s ? s.pct : "", s ? (s.pass ? "Passed" : "Failed") : "No key", r.answered, r.auto ? "yes" : "", new Date(r.submittedAt).toLocaleString(), r.sid, r.device]); });
+  download(`scores-${today()}.csv`, "\ufeff" + lines.map(l => l.map(csvCell).join(",")).join("\r\n"), "text/csv"); };
+$("btnCsvAns").onclick = () => { const rows = filtered(); if (!rows.length) return;
+  const max = Math.max(...rows.map(r => r.answers.length));
+  const lines = [["Student no.","Name","Exam","Percent", ...Array.from({length: max}, (_,i) => "Q" + (i+1))]];
+  rows.forEach(r => { const s = score(r); lines.push([r.studentNo, official(r), s ? s.exam.title : r.examTitle, s ? s.pct : "", ...r.answers.map((a,k) => a == null ? "" : UP[a] + (s ? (a === s.exam.items[k].answer ? "" : "✗") : ""))]); });
+  download(`answers-${today()}.csv`, "\ufeff" + lines.map(l => l.map(csvCell).join(",")).join("\r\n"), "text/csv"); };
+$("btnImportRes").onclick = () => $("fRes").click();
+$("fRes").onchange = async ev => { let n = 0, bad = 0;
+  for (const f of ev.target.files) { try { const j = JSON.parse(await f.text()); n += addPool(j.results || j, f.name); } catch(e){ bad++; } }
+  ev.target.value = ""; msg("resMsgs", bad ? "warn" : "ok", `Added ${n} new result(s).${bad ? ` ${bad} file(s) could not be read.` : ""}`); renderResults(); };
+$("btnFetch").onclick = async () => {
+  const { resultsUrl: url, token } = P.settings;
+  if (!url || !token) return msg("resMsgs", "warn", "Set up your Google Sheet first (Settings tab).");
+  msg("resMsgs", "info", "Getting results…");
+  try { const res = await fetch(url + (url.includes("?") ? "&" : "?") + "action=results&token=" + encodeURIComponent(token)); const j = await res.json();
+    if (!j.ok) throw new Error(j.error || "The Sheet refused the request. Check the secret word.");
+    const n = addPool(j.results, "Google Sheet"); msg("resMsgs", "ok", `Got ${j.results.length} result(s) from the Sheet (${n} new).`); renderResults(); }
+  catch(e){ msg("resMsgs", "bad", "Could not reach the Google Sheet: " + esc(e.message || "no connection") + ""); }
+};
+$("btnExportLocal").onclick = () => { const l = MB.results(); if (!l.length) return msg("resMsgs", "warn", "There are no results on this computer.");
+  download(`results-${MB.deviceId()}-${today()}.json`, JSON.stringify({ type: "mockboard-results", device: MB.deviceId(), exported: Date.now(), results: l }, null, 1));
+  msg("resMsgs", "ok", `Exported ${l.length} result(s) from this computer (${esc(MB.deviceId())}).`); };
+$("btnClearLocal").onclick = () => { const l = MB.results(), unsent = l.filter(r => !r.sent).length;
+  if (!l.length) return;
+  if (!confirmBox(`Delete ${l.length} result(s) from this computer?${unsent ? `\n\n${unsent} of them were never sent to the Google Sheet. Export them first!` : ""}`)) return;
+  MB.saveResults([]); pool = pool.filter(r => r.src !== "This computer"); gatherLocal(); renderResults(); };
+
+
+/* ---------- STUDENTS ---------- */
+function parseRoster(text){
+  const out = [], bad = [];
+  text.split(/\r?\n/).forEach((line, i) => {
+    if (!line.trim()) return;
+    const cols = (line.includes("\t") ? line.split("\t") : line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/)).map(c => c.trim().replace(/^"|"$/g, "").replace(/""/g, '"'));
+    if (i === 0 && /student|number|no\.?$/i.test(cols[0]) && !/\d/.test(cols[0])) return;   // header row
+    if (!cols[0] || !cols[1]) { bad.push(i + 1); return; }
+    out.push({ no: MB.normNo(cols[0]), name: cols[1], section: (cols[2] || "").trim() });
+  });
+  return { out, bad };
+}
+function addRoster(text){
+  const { out, bad } = parseRoster(text); let added = 0, updated = 0;
+  out.forEach(s => { const ex = P.roster.find(x => x.no === s.no);
+    if (ex) { ex.name = s.name; ex.section = s.section || ex.section; updated++; } else { P.roster.push({ ...s, pin: MB.newPin() }); added++; } });
+  persist(); renderRoster();
+  msg("rosterMsgs", bad.length ? "warn" : "ok", `Added ${added} new student(s), updated ${updated}.${bad.length ? ` Skipped line(s) ${bad.slice(0, 15).join(", ")}: they need a student number and a name.` : ""}`);
+}
+function renderRoster(){
+  const q = $("rosterFind").value.trim().toLowerCase();
+  const list = P.roster.map((s, i) => [s, i]).filter(([s]) => !q || (s.no + " " + s.name + " " + s.section).toLowerCase().includes(q))
+    .sort((a, b) => (a[0].section || "").localeCompare(b[0].section || "") || a[0].name.localeCompare(b[0].name));
+  const secs = [...new Set(P.roster.map(s => s.section || "—"))];
+  $("rosterCount").textContent = P.roster.length ? `${P.roster.length} student(s) · section(s): ${secs.join(", ")}` : "No class list yet: anyone can log in.";
+  $("rosterBody").innerHTML = list.map(([s, i]) => `<tr><td>${esc(s.no)}</td><td>${esc(s.name)}</td><td>${esc(s.section)}</td><td style="font-family:Consolas,monospace;font-size:16px">${esc(s.pin)}</td>
+    <td><button class="btn sm ghost" data-np="${i}">New PIN</button> <button class="btn sm danger" data-rs="${i}">Remove</button></td></tr>`).join("");
+  $("rosterBody").querySelectorAll("[data-np]").forEach(b => b.onclick = () => { P.roster[+b.dataset.np].pin = MB.newPin(); persist(); renderRoster(); });
+  $("rosterBody").querySelectorAll("[data-rs]").forEach(b => b.onclick = () => { P.roster.splice(+b.dataset.rs, 1); persist(); renderRoster(); });
+}
+$("btnRosterAdd").onclick = () => { if ($("rosterIn").value.trim()) { addRoster($("rosterIn").value); $("rosterIn").value = ""; } };
+$("btnRosterCsv").onclick = () => $("fRoster").click();
+$("fRoster").onchange = async ev => { const f = ev.target.files[0]; ev.target.value = ""; if (f) addRoster(await f.text()); };
+$("rosterFind").oninput = renderRoster;
+$("btnRosterClear").onclick = () => { if (P.roster.length && confirmBox(`Remove all ${P.roster.length} students? Anyone will be able to log in until you add a list again.`)) { P.roster = []; persist(); renderRoster(); } };
+$("btnRosterDl").onclick = () => { if (!P.roster.length) return;
+  download(`class-list-with-PINs-${today()}.csv`, "\ufeff" + [["Student no.","Name","Section","PIN"], ...P.roster.map(s => [s.no, s.name, s.section, s.pin])].map(l => l.map(csvCell).join(",")).join("\r\n"), "text/csv"); };
+$("btnSlips").onclick = () => { if (!P.roster.length) return;
+  const list = [...P.roster].sort((a, b) => (a.section || "").localeCompare(b.section || "") || a.name.localeCompare(b.name));
+  $("slips").innerHTML = `<style>@media print{body>*:not(#slips){display:none!important}#slips{display:grid!important;grid-template-columns:1fr 1fr 1fr;gap:0}}
+    .slip{border:1px dashed #999;padding:10px 12px;font-size:12px;break-inside:avoid}.slip b{font-size:13px}.slip .p{font:700 20px Consolas,monospace;letter-spacing:2px;margin-top:4px}</style>` +
+    list.map(s => `<div class="slip"><div>Mock Board Examination</div><b>${esc(s.name)}</b><div>${esc(s.no)} · ${esc(s.section)}</div><div>PIN:</div><div class="p">${esc(s.pin)}</div><div style="color:#666">Keep this private. Use it with your student number to log in.</div></div>`).join("");
+  $("slips").classList.remove("hidden"); window.print(); $("slips").classList.add("hidden"); };
+
+/* ---------- SETTINGS ---------- */
+function loadSettings(){ $("sUrl").value = P.settings.resultsUrl || ""; $("sTok").value = P.settings.token || ""; }
+$("btnSaveSet").onclick = () => { const u = $("sUrl").value.trim();
+  if (u && !/^https:\/\/script\.google(usercontent)?\.com\//.test(u)) return msg("setMsgs", "bad", "That doesn't look like an Apps Script web app address (it should start with https://script.google.com/).");
+  P.settings.resultsUrl = u; P.settings.token = $("sTok").value; persist();
+  msg("setMsgs", "ok", "Saved. Download a new questions.js (Exams tab) so the exam page knows where to send results."); };
+$("btnTest").onclick = async () => { $("btnSaveSet").click(); const { resultsUrl: url, token } = P.settings; if (!url) return;
+  msg("setMsgs", "info", "Testing…");
+  try { const j = await (await fetch(url + "?action=ping&token=" + encodeURIComponent(token))).json();
+    msg("setMsgs", j.ok ? "ok" : "bad", j.ok ? `Connected to “${esc(j.sheet)}”. It has ${j.count} result(s).` : "Connected, but the secret word doesn't match the script."); }
+  catch(e){ msg("setMsgs", "bad", "Could not connect. Check the address, and that the deployment's access is set to Anyone."); } };
+$("btnKeys").onclick = async () => { const { resultsUrl: url, token } = P.settings; if (!url || !token) return msg("setMsgs", "warn", "Save the address and secret word first.");
+  if (!P.exams.length) return msg("setMsgs", "warn", "There are no exams yet.");
+  msg("setMsgs", "info", "Sending answer keys…");
+  try { const j = await (await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ type: "keys", token, keys: P.exams.map(e => ({ examId: e.id, title: e.title, passing: e.passing, answers: e.items.map(i => i.answer) })) }) })).json();
+    msg("setMsgs", j.ok ? "ok" : "bad", j.ok ? `Sent answer keys for ${P.exams.length} exam(s). The Sheet now scores submissions (${j.rescored} re-scored).` : esc(j.error || "Refused. Check the secret word.")); }
+  catch(e){ msg("setMsgs", "bad", "Could not reach the Google Sheet."); } };
+$("btnSetPin").onclick = async () => { const v = $("newPin").value; P.settings.pinHash = v ? await sha(v) : ""; $("newPin").value = ""; persist();
+  msg("setMsgs", "ok", v ? "PIN saved. Save your teacher file so the PIN is kept." : "PIN removed."); };
+$("gsCode").textContent = GS_CODE;
+$("btnCopyGs").onclick = async e => { e.preventDefault(); try { await navigator.clipboard.writeText(GS_CODE); e.target.textContent = "Copied!"; } catch(_){ e.target.textContent = "Select the text below and copy"; } };
+
+boot();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock Board Examination – Computer-Based Test</title>
+<meta name="claude:search" content="A computer-based mock board examination. Examinees log in with an exam code, answer timed multiple-choice items one at a time, flag and review items, and submit for the teacher to score. Formal navy and gold exam-hall layout that works offline.">
+<meta name="theme-color" content="#14284b">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{
+    --navy:#14284b; --navy2:#1f3a68; --gold:#c9a227; --bg:#eef1f5; --panel:#ffffff;
+    --line:#cfd6e0; --text:#1b2330; --muted:#5d6878;
+    --ok:#2e7d32; --flag:#e08a00; --bad:#c62828; --cur:#1565c0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI",Arial,Helvetica,sans-serif;color:var(--text);background:var(--bg);font-size:16px}
+  button{font:inherit;cursor:pointer}
+  .hidden{display:none!important}
+
+  /* Header */
+  header.top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:4px solid var(--gold)}
+  .seal{width:46px;height:46px;flex:none}
+  .brand h1{font-family:Georgia,"Times New Roman",serif;font-size:19px;margin:0;letter-spacing:.5px}
+  .brand p{margin:2px 0 0;font-size:12px;opacity:.85;letter-spacing:1px;text-transform:uppercase}
+  .top .spacer{flex:1}
+  .who{font-size:13px;text-align:right;line-height:1.35}
+  .who b{font-size:14px}
+  .timer{background:#0b1830;border:1px solid #3c5788;border-radius:6px;padding:6px 14px;font-family:Consolas,"Courier New",monospace;font-size:22px;min-width:130px;text-align:center}
+  .timer small{display:block;font-family:"Segoe UI",Arial;font-size:10px;letter-spacing:1px;opacity:.7}
+  .timer.warn{background:#7a1010;border-color:#e57373;animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.75}}
+  .net{font-size:11px;padding:3px 8px;border-radius:10px;background:#2e7d32}
+  .net.off{background:#6d4c41}
+
+  main{max-width:1200px;margin:0 auto;padding:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .card h2{margin:0;padding:12px 18px;background:#f6f8fb;border-bottom:1px solid var(--line);font-size:16px;color:var(--navy);text-transform:uppercase;letter-spacing:.5px}
+  .card .body{padding:18px}
+
+  .btn{border:1px solid var(--navy2);background:var(--navy2);color:#fff;padding:9px 18px;border-radius:4px}
+  .btn:hover{filter:brightness(1.12)}
+  .btn.ghost{background:#fff;color:var(--navy2)}
+  .btn.warn{background:var(--flag);border-color:var(--flag)}
+  .btn.danger{background:var(--bad);border-color:var(--bad)}
+  .btn.ok{background:var(--ok);border-color:var(--ok)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+
+  /* Login */
+  .login{display:grid;grid-template-columns:1fr 1.2fr;gap:18px}
+  label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 4px}
+  input[type=text],select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:4px;font:inherit;background:#fff}
+  .instr ol{margin:0;padding-left:20px;line-height:1.6}
+  .instr li{margin-bottom:4px}
+  .meta{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:12px 0}
+  .meta dt{color:var(--muted)} .meta dd{margin:0;font-weight:600}
+  .agree{display:flex;gap:8px;align-items:flex-start;margin:16px 0;font-size:14px}
+  .err{color:var(--bad);font-size:13px;min-height:18px}
+  .tools{font-size:13px;color:var(--muted);margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+  .tools a{color:var(--navy2);cursor:pointer;text-decoration:underline}
+
+  /* Exam */
+  .exam{display:grid;grid-template-columns:1fr 300px;gap:18px}
+  .qhead{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:#f6f8fb;border-bottom:1px solid var(--line)}
+  .qhead .num{font-weight:700;color:var(--navy)}
+  .qhead .subj{font-size:13px;color:var(--muted)}
+  .stem{font-size:18px;line-height:1.55;padding:20px 22px 8px;white-space:pre-wrap}
+  .choices{padding:6px 22px 18px}
+  .choice{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:5px;padding:11px 14px;margin:9px 0;cursor:pointer;background:#fff;user-select:none}
+  .choice:hover{border-color:var(--navy2);background:#f4f7fc}
+  .choice.sel{border-color:var(--cur);background:#e6effb;box-shadow:inset 3px 0 0 var(--cur)}
+  .choice .let{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--navy2);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--navy2)}
+  .choice.sel .let{background:var(--cur);border-color:var(--cur);color:#fff}
+  .choice .txt{padding-top:3px;line-height:1.45}
+  .qnav{display:flex;gap:10px;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--line);background:#f6f8fb;flex-wrap:wrap}
+  .qnav .mid{display:flex;gap:10px}
+  .flagbtn.on{background:var(--flag);border-color:var(--flag);color:#fff}
+
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:14px}
+  .cell{position:relative;border:1px solid var(--line);background:#fff;border-radius:4px;padding:7px 0;text-align:center;font-size:13px;font-weight:600}
+  .cell.ans{background:var(--ok);border-color:var(--ok);color:#fff}
+  .cell.cur{outline:3px solid var(--cur);outline-offset:1px}
+  .cell.flg::after{content:"";position:absolute;top:0;right:0;border-style:solid;border-width:0 11px 11px 0;border-color:transparent var(--flag) transparent transparent}
+  .legend{font-size:12px;color:var(--muted);padding:0 14px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .sw{width:14px;height:14px;border:1px solid var(--line);border-radius:3px;display:inline-block;position:relative;background:#fff}
+  .sw.a{background:var(--ok);border-color:var(--ok)}
+  .sw.f::after{content:"";position:absolute;top:0;right:0;border-style:solid;border-width:0 7px 7px 0;border-color:transparent var(--flag) transparent transparent}
+  .sw.c{outline:2px solid var(--cur)}
+  .stats{padding:12px 14px;border-top:1px solid var(--line);font-size:13px;display:grid;grid-template-columns:1fr auto;gap:4px}
+  .side .act{padding:12px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+  .saved{font-size:11px;color:var(--muted);text-align:center;padding-bottom:10px}
+
+  /* Review */
+  table.rev{width:100%;border-collapse:collapse;font-size:14px}
+  table.rev th,table.rev td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  table.rev th{background:#f6f8fb;color:var(--navy);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+  table.rev tr.click{cursor:pointer}
+  table.rev tr.click:hover{background:#f4f7fc}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff}
+  .tag.a{background:var(--ok)} .tag.u{background:#8a94a6} .tag.f{background:var(--flag)} .tag.x{background:var(--bad)}
+  .filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .filters button{border:1px solid var(--line);background:#fff;padding:5px 12px;border-radius:14px;font-size:13px}
+  .filters button.on{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+
+  /* Results */
+  .score{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+  .big{font-size:52px;font-weight:700;color:var(--navy);font-family:Georgia,serif}
+  .verdict{font-size:22px;font-weight:700;padding:6px 16px;border-radius:4px;color:#fff}
+  .verdict.pass{background:var(--ok)} .verdict.fail{background:var(--bad)}
+  .bar{height:10px;background:#e3e8ef;border-radius:5px;overflow:hidden;min-width:120px}
+  .bar i{display:block;height:100%;background:var(--navy2)}
+  .ansrev .item{border-bottom:1px solid var(--line);padding:12px 0}
+  .ansrev .item .q{font-weight:600;margin-bottom:6px;white-space:pre-wrap}
+  .ansrev .opt{font-size:14px;padding:3px 8px;border-radius:3px;margin:2px 0}
+  .ansrev .opt.right{background:#e3f3e4;color:#1b5e20;font-weight:600}
+  .ansrev .opt.wrong{background:#fbe4e4;color:#8e1c1c;text-decoration:line-through}
+  .ansrev .exp{font-size:13px;color:var(--muted);margin-top:6px;font-style:italic}
+
+  /* Modal */
+  .modal{position:fixed;inset:0;background:rgba(10,20,40,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal .box{background:#fff;border-radius:6px;max-width:460px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+  .modal .box h3{margin:0;padding:14px 18px;background:var(--navy);color:#fff;border-radius:6px 6px 0 0;font-size:16px}
+  .modal .box .b{padding:18px;line-height:1.5}
+  .modal .box .f{padding:12px 18px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid var(--line)}
+
+  footer{font-size:11px;color:var(--muted);text-align:center;padding:14px}
+
+  @media (max-width:860px){
+    .login,.exam{grid-template-columns:1fr}
+    .who,.net{display:none}
+    .stem{font-size:17px}
+  }
+  @media print{
+    header.top .timer,.noprint,footer{display:none!important}
+    body{background:#fff}
+    .card{border:none;box-shadow:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <svg class="seal" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="47" fill="#fff" stroke="#c9a227" stroke-width="4"/>
+    <circle cx="50" cy="50" r="36" fill="#14284b"/>
+    <path d="M30 62 L50 30 L70 62 Z" fill="none" stroke="#c9a227" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="34" y="64" width="32" height="5" fill="#c9a227"/>
+    <circle cx="50" cy="51" r="5" fill="#fff"/>
+  </svg>
+  <div class="brand">
+    <h1 id="hdrTitle">Mock Board Examination</h1>
+    <p>Computer-Based Test · Practice System</p>
+  </div>
+  <div class="spacer"></div>
+  <span class="net" id="net">Offline-ready</span>
+  <div class="who hidden" id="who"></div>
+  <div class="timer hidden" id="timer"><small>TIME REMAINING</small><span id="clock">--:--:--</span></div>
+</header>
+
+<main>
+  <!-- LOGIN -->
+  <section id="vLogin" class="login">
+    <div class="card">
+      <h2>Examinee Log-in</h2>
+      <div class="body">
+        <div id="nameRow"><label class="f" for="inName">Full name (Last, First M.I.)</label>
+        <input type="text" id="inName" autocomplete="off" placeholder="e.g. Dela Cruz, Juan P."></div>
+        <label class="f" for="inId">Student / Examinee number</label>
+        <input type="text" id="inId" autocomplete="off" placeholder="e.g. 2023-00123">
+        <div id="pinRow" class="hidden"><label class="f" for="inPin">PIN (from your teacher)</label>
+        <input type="password" id="inPin" autocomplete="off" placeholder="6 letters/numbers" style="text-transform:uppercase"></div>
+        <label class="f" for="inCode">Exam code (given by your proctor)</label>
+        <input type="text" id="inCode" autocomplete="off" placeholder="e.g. BIO-C3" style="text-transform:uppercase">
+        <dl class="meta" id="examMeta"></dl>
+        <label class="agree"><input type="checkbox" id="inAgree"> I have read the instructions and I am ready to begin. I understand the timer starts once I click Start.</label>
+        <div class="err" id="loginErr"></div>
+        <button class="btn" id="btnStart">Start Examination</button>
+        <div class="tools noprint">
+          <span id="bankInfo"></span> · <span id="syncInfo"></span> · <a href="teacher.html">Teacher</a>
+        </div>
+      </div>
+    </div>
+    <div class="card instr">
+      <h2>Instructions to Examinees</h2>
+      <div class="body">
+        <ol>
+          <li id="instr1">Enter your name and student number exactly as they appear on your admission slip, and the exam code your proctor gives you.</li>
+          <li>Each item has one best answer. Click a choice, or press <b>A</b>, <b>B</b>, <b>C</b>, <b>D</b> on the keyboard.</li>
+          <li>Use <b>Previous</b> / <b>Next</b> (or the ← → keys) to move between items. You may jump to any item from the panel on the right.</li>
+          <li>Click <b>Flag</b> (or press <b>F</b>) to mark an item you want to revisit.</li>
+          <li>Your answers are saved on this computer after every click. If the page is closed or refreshed, open it again and you will continue where you left off.</li>
+          <li><b>You must answer every item before you can submit.</b> The Review page shows which items are still unanswered.</li>
+          <li>The timer keeps running even if the page is closed. When time runs out, your answers are submitted automatically, including any blanks.</li>
+          <li>Your score is not shown after the exam. Results are released by your teacher.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXAM -->
+  <section id="vExam" class="exam hidden">
+    <div class="card">
+      <div class="qhead"><span class="num" id="qNum"></span><span class="subj" id="qSubj"></span></div>
+      <div class="stem" id="qStem"></div>
+      <div class="choices" id="qChoices"></div>
+      <div class="qnav">
+        <button class="btn ghost" id="btnPrev">◀ Previous</button>
+        <div class="mid">
+          <button class="btn ghost flagbtn" id="btnFlag">⚑ Flag</button>
+          <button class="btn ghost" id="btnClear">Clear answer</button>
+        </div>
+        <button class="btn" id="btnNext">Next ▶</button>
+      </div>
+    </div>
+    <div class="card side">
+      <h2>Question Navigator</h2>
+      <div class="grid" id="navGrid"></div>
+      <div class="legend">
+        <span><i class="sw a"></i>Answered</span>
+        <span><i class="sw"></i>Unanswered</span>
+        <span><i class="sw f"></i>Flagged</span>
+        <span><i class="sw c"></i>Current</span>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="act">
+        <button class="btn ghost" id="btnReview">Review answers</button>
+        <button class="btn ok" id="btnSubmit1">Submit examination</button>
+      </div>
+      <div class="saved" id="saved"></div>
+    </div>
+  </section>
+
+  <!-- REVIEW -->
+  <section id="vReview" class="card hidden">
+    <h2>Answer Review</h2>
+    <div class="body">
+      <p style="margin-top:0">Click any row to go back to that item. Every item must be answered before you can submit.</p>
+      <div class="filters" id="revFilters"></div>
+      <table class="rev"><thead><tr><th>#</th><th>Subject</th><th>Question</th><th>Your answer</th><th>Status</th></tr></thead><tbody id="revBody"></tbody></table>
+      <div style="display:flex;justify-content:space-between;margin-top:16px;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost" id="btnBack">◀ Back to questions</button>
+        <button class="btn ok" id="btnSubmit2">Submit examination</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECEIPT (no score shown) -->
+  <section id="vDone" class="card hidden">
+    <h2>Examination Submitted</h2>
+    <div class="body" id="doneBody"></div>
+  </section>
+</main>
+
+<footer>For practice only. This is an independent mock examination system and is not affiliated with any government agency or licensure board.</footer>
+
+<div class="modal hidden" id="modal"><div class="box"><h3 id="mTitle"></h3><div class="b" id="mBody"></div><div class="f" id="mFoot"></div></div></div>
+
+<script src="questions.js"></script>
+<script src="common.js"></script>
+<script>
+{
+const LS_SESSION = "mbx.session.v2";
+const $ = id => document.getElementById(id);
+const LET = "ABCDEFGH";
+let bank = null, S = null, tick = null, revFilter = "all";
+
+function validBank(b){
+  return b && Array.isArray(b.exams) && b.exams.every(e => e.id && e.title && Array.isArray(e.items) && e.items.length &&
+    e.items.every(i => i.q && Array.isArray(i.choices) && i.choices.length >= 2));
+}
+function save(){
+  if (!S) return;
+  try { localStorage.setItem(LS_SESSION, JSON.stringify(S)); $("saved").textContent = "✓ Saved on this computer " + new Date().toLocaleTimeString(); }
+  catch(e){ $("saved").textContent = "⚠ Could not save locally"; }
+}
+const esc = MB.esc;
+function show(v){ ["vLogin","vExam","vReview","vDone"].forEach(x => $(x).classList.toggle("hidden", x !== v)); window.scrollTo(0,0); }
+function modal(title, html, buttons){
+  $("mTitle").textContent = title; $("mBody").innerHTML = html; $("mFoot").innerHTML = "";
+  buttons.forEach(b => { const el = document.createElement("button"); el.className = "btn " + (b.cls||""); el.textContent = b.label;
+    el.onclick = () => { $("modal").classList.add("hidden"); b.fn && b.fn(); }; $("mFoot").appendChild(el); });
+  $("modal").classList.remove("hidden");
+}
+function shuffled(n){ const a = [...Array(n).keys()]; for (let i = n-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+
+/* ---------- Login ---------- */
+const rosterOn = () => !!(bank && bank.settings && bank.settings.roster && Object.keys(bank.settings.roster.entries || {}).length);
+function findExam(code){ code = code.trim().toUpperCase(); return bank.exams.find(e => (e.code||"").toUpperCase() === code); }
+function showMeta(){
+  const e = findExam($("inCode").value);
+  if (!e) { $("examMeta").innerHTML = ""; return; }
+  $("examMeta").innerHTML = `<dt>Examination</dt><dd>${esc(e.title)}</dd><dt>Items</dt><dd>${e.items.length}</dd>
+    <dt>Time allowed</dt><dd>${e.minutes} minutes</dd>${e.date ? `<dt>Schedule</dt><dd>${esc(MB.schedText(e))}</dd>` : ""}`;
+}
+function start(){
+  let name = $("inName").value.trim(), id = $("inId").value.trim(), section = "";
+  const e = findExam($("inCode").value);
+  const err = m => { $("loginErr").textContent = m; };
+  if (rosterOn()) {
+    if (!id || !$("inPin").value.trim()) return err("Please enter your student number and PIN.");
+    const who = MB.checkLogin(bank.settings.roster, id, $("inPin").value);
+    if (!who) return err("Student number or PIN is not correct. Only students on the class list can take this exam.");
+    name = who.name; section = who.section; id = MB.normNo(id);
+  } else if (!name || !id) return err("Please enter your name and student number.");
+  if (!e) return err("That exam code was not found. Check the code with your proctor.");
+  if (rosterOn() && Array.isArray(e.sections) && e.sections.length && !e.sections.map(s => s.toUpperCase()).includes(String(section).toUpperCase()))
+    return err(`This exam is not for your section (${section || "none"}). Check the exam code with your proctor.`);
+  const w = MB.windowState(e);
+  if (w !== "open") return err(w);
+  if (MB.results().some(r => r.examId === e.id && r.studentNo.toUpperCase() === id.toUpperCase()))
+    return err("This student number has already submitted this exam on this computer.");
+  if (!$("inAgree").checked) return err("Please confirm that you have read the instructions.");
+  err("");
+  const order = e.shuffleQ === false ? [...e.items.keys()] : shuffled(e.items.length);
+  const perm = {}; if (e.shuffleC !== false) e.items.forEach((it,k) => perm[k] = shuffled(it.choices.length));
+  const now = Date.now();
+  let endsAt = now + e.minutes*60000;
+  const close = MB.closeTime(e); if (close && close < endsAt) endsAt = close;   // never run past the scheduled end
+  S = { sid: MB.newId(), name, id, section, exam: e, order, perm, answers: {}, flags: {}, cur: 0, startedAt: now, endsAt, submitted: false };
+  save(); enterExam();
+}
+
+/* ---------- Exam ---------- */
+function enterExam(){
+  $("who").innerHTML = `<b>${esc(S.name)}</b><br>No. ${esc(S.id)}`;
+  $("who").classList.remove("hidden"); $("timer").classList.remove("hidden");
+  $("hdrTitle").textContent = S.exam.title;
+  buildGrid(); render(); show("vExam");
+  clearInterval(tick); tick = setInterval(updateClock, 500); updateClock();
+}
+const item = pos => S.exam.items[S.order[pos]];
+const pm = k => (S.perm && S.perm[k]) || S.exam.items[k].choices.map((_,i) => i);
+function render(){
+  const it = item(S.cur), n = S.order.length, key = S.order[S.cur];
+  $("qNum").textContent = `Question ${S.cur+1} of ${n}`;
+  $("qSubj").textContent = it.subject || "";
+  $("qStem").textContent = it.q;
+  $("qChoices").innerHTML = pm(key).map((o,d) =>
+    `<div class="choice ${S.answers[key]===o?"sel":""}" data-i="${o}" role="radio" aria-checked="${S.answers[key]===o}" tabindex="0">
+       <span class="let">${LET[d]}</span><span class="txt">${esc(it.choices[o])}</span></div>`).join("");
+  $("qChoices").querySelectorAll(".choice").forEach(el => el.onclick = () => answer(+el.dataset.i));
+  $("btnPrev").disabled = S.cur === 0;
+  $("btnNext").textContent = S.cur === n-1 ? "Review ▶" : "Next ▶";
+  $("btnFlag").classList.toggle("on", !!S.flags[key]);
+  $("btnFlag").textContent = S.flags[key] ? "⚑ Flagged" : "⚑ Flag";
+  $("btnClear").disabled = S.answers[key] === undefined;
+  updateGrid();
+}
+function answer(i){ if (S.submitted) return; S.answers[S.order[S.cur]] = i; save(); render(); }
+function go(p){ if (p < 0 || p >= S.order.length) return; S.cur = p; save(); render(); show("vExam"); }
+function buildGrid(){
+  $("navGrid").innerHTML = S.order.map((_,p) => `<button class="cell" data-p="${p}">${p+1}</button>`).join("");
+  $("navGrid").querySelectorAll(".cell").forEach(el => el.onclick = () => go(+el.dataset.p));
+}
+function unanswered(){ return S.order.map((k,p) => S.answers[k] === undefined ? p : -1).filter(p => p >= 0); }
+function updateGrid(){
+  let a = 0, f = 0;
+  $("navGrid").querySelectorAll(".cell").forEach(el => {
+    const p = +el.dataset.p, k = S.order[p], isA = S.answers[k] !== undefined, isF = !!S.flags[k];
+    a += isA; f += isF;
+    el.className = "cell" + (isA?" ans":"") + (isF?" flg":"") + (p===S.cur?" cur":"");
+  });
+  const n = S.order.length;
+  $("stats").innerHTML = `<span>Answered</span><b>${a} / ${n}</b><span>Unanswered</span><b>${n-a}</b><span>Flagged</span><b>${f}</b>`;
+  [$("btnSubmit1"), $("btnSubmit2")].forEach(b => b.title = a < n ? `Answer all items first (${n-a} left)` : "");
+}
+const fmt = ms => { const s = Math.max(0, Math.ceil(ms/1000)); return [s/3600|0, (s%3600)/60|0, s%60].map(x => String(x).padStart(2,"0")).join(":"); };
+function updateClock(){
+  if (!S || S.submitted) return;
+  const left = S.endsAt - Date.now();
+  $("clock").textContent = fmt(left);
+  $("timer").classList.toggle("warn", left <= 5*60000);
+  if (left <= 0) { clearInterval(tick); submit(true); }
+}
+
+/* ---------- Review ---------- */
+function renderReview(){
+  const n = S.order.length, counts = {all:n, u:0, f:0, a:0};
+  S.order.forEach(k => { if (S.answers[k]===undefined) counts.u++; else counts.a++; if (S.flags[k]) counts.f++; });
+  const F = [["all","All"],["u","Unanswered"],["f","Flagged"],["a","Answered"]];
+  $("revFilters").innerHTML = F.map(([k,l]) => `<button data-k="${k}" class="${revFilter===k?"on":""}">${l} (${counts[k]})</button>`).join("");
+  $("revFilters").querySelectorAll("button").forEach(b => b.onclick = () => { revFilter = b.dataset.k; renderReview(); });
+  $("revBody").innerHTML = S.order.map((k,p) => {
+    const it = S.exam.items[k], a = S.answers[k], fl = S.flags[k];
+    if (revFilter==="u" && a!==undefined || revFilter==="a" && a===undefined || revFilter==="f" && !fl) return "";
+    const short = it.q.length > 90 ? it.q.slice(0,90)+"…" : it.q;
+    return `<tr class="click" data-p="${p}"><td>${p+1}</td><td>${esc(it.subject||"")}</td><td>${esc(short)}</td>
+      <td>${a===undefined ? "—" : LET[pm(k).indexOf(a)]+". "+esc(it.choices[a])}</td>
+      <td>${a===undefined?'<span class="tag u">Unanswered</span>':'<span class="tag a">Answered</span>'} ${fl?'<span class="tag f">Flagged</span>':""}</td></tr>`;
+  }).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted)">No items in this view.</td></tr>`;
+  $("revBody").querySelectorAll("tr.click").forEach(tr => tr.onclick = () => go(+tr.dataset.p));
+  show("vReview");
+}
+function confirmSubmit(){
+  const u = unanswered(), n = S.order.length;
+  if (u.length) {
+    const list = u.slice(0, 30).map(p => p+1).join(", ") + (u.length > 30 ? ", …" : "");
+    return modal("Answer all items first", `<p>You still have <b>${u.length} unanswered item(s)</b>: ${list}.</p><p>Every item must be answered before you can submit.</p>`,
+      [{label:"Close", cls:"ghost"}, {label:"Go to first unanswered", fn:() => go(u[0])}]);
+  }
+  const f = S.order.filter(k => S.flags[k]).length;
+  modal("Submit examination?", `<p>You answered all <b>${n}</b> items.</p>${f ? `<p style="color:var(--flag)"><b>${f} item(s) are still flagged.</b></p>` : ""}<p>Once submitted, you can no longer change your answers.</p>`,
+    [{label:"Go back", cls:"ghost"}, {label:"Yes, submit", cls:"ok", fn:() => submit(false)}]);
+}
+
+/* ---------- Submit ---------- */
+function submit(auto){
+  if (!S || S.submitted) return;
+  S.submitted = true; S.submittedAt = Math.min(Date.now(), S.endsAt); S.auto = !!auto;
+  clearInterval(tick);
+  const rec = { sid: S.sid, examId: S.exam.id, examTitle: S.exam.title, studentNo: S.id, name: S.name,
+    answers: S.exam.items.map((_,k) => S.answers[k] === undefined ? null : S.answers[k]),
+    flagged: Object.keys(S.flags).map(Number), startedAt: S.startedAt, submittedAt: S.submittedAt, auto: S.auto,
+    section: S.section || "", total: S.exam.items.length, answered: Object.keys(S.answers).length, device: MB.deviceId(), sent: false };
+  MB.addResult(rec);
+  save(); renderDone();
+  MB.sync(bank).then(renderDone);
+}
+function renderDone(){
+  if (!S) return;
+  $("timer").classList.add("hidden");
+  const r = MB.results().find(x => x.sid === S.sid) || {};
+  const url = bank && bank.settings && bank.settings.resultsUrl;
+  const status = r.sent ? `<span class="tag a">Sent to teacher</span>`
+    : url ? `<span class="tag f">Saved on this computer</span> It will be sent to your teacher automatically when this computer is online.`
+          : `<span class="tag u">Saved on this computer</span> Your teacher will collect it from this computer.`;
+  $("doneBody").innerHTML = `
+    <p style="font-size:18px;margin-top:0">${S.auto ? "Time is up. Your answers were submitted automatically." : "Your answers have been submitted."}</p>
+    <dl class="meta"><dt>Examinee</dt><dd>${esc(S.name)}</dd><dt>Student no.</dt><dd>${esc(S.id)}</dd>
+      <dt>Examination</dt><dd>${esc(S.exam.title)}</dd><dt>Submitted</dt><dd>${new Date(S.submittedAt).toLocaleString()}</dd>
+      <dt>Items answered</dt><dd>${r.answered ?? "—"} of ${S.exam.items.length}</dd>
+      <dt>Receipt no.</dt><dd style="font-family:Consolas,monospace;font-size:18px">${esc(S.sid)}</dd><dt>Status</dt><dd>${status}</dd></dl>
+    <p style="color:var(--muted)">Your score will be released by your teacher. Please write down your receipt number.</p>
+    <div class="noprint" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="btnNew">Finish &amp; log out</button></div>`;
+  $("btnNew").onclick = () => modal("Log out?", "<p>This clears the screen for the next examinee. Your submitted answers stay saved.</p>",
+    [{label:"Cancel", cls:"ghost"}, {label:"Log out", fn:logout}]);
+  show("vDone");
+}
+function logout(){
+  try { localStorage.removeItem(LS_SESSION); } catch(e){}
+  S = null; clearInterval(tick);
+  $("who").classList.add("hidden"); $("timer").classList.add("hidden"); $("hdrTitle").textContent = "Mock Board Examination";
+  ["inName","inId","inPin","inCode"].forEach(i => $(i).value = ""); $("inAgree").checked = false; showMeta();
+  show("vLogin"); syncInfo();
+}
+
+/* ---------- Wiring ---------- */
+$("inCode").oninput = showMeta;
+$("btnStart").onclick = start;
+$("btnPrev").onclick = () => go(S.cur-1);
+$("btnNext").onclick = () => S.cur === S.order.length-1 ? renderReview() : go(S.cur+1);
+$("btnFlag").onclick = () => { const k = S.order[S.cur]; if (S.flags[k]) delete S.flags[k]; else S.flags[k] = true; save(); render(); };
+$("btnClear").onclick = () => { delete S.answers[S.order[S.cur]]; save(); render(); };
+$("btnReview").onclick = renderReview;
+$("btnBack").onclick = () => show("vExam");
+$("btnSubmit1").onclick = confirmSubmit;
+$("btnSubmit2").onclick = confirmSubmit;
+document.addEventListener("keydown", e => {
+  if ($("vExam").classList.contains("hidden") || !$("modal").classList.contains("hidden")) return;
+  if (e.target.tagName === "INPUT" || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toUpperCase(), i = LET.indexOf(k);
+  if (i >= 0 && k.length === 1 && i < item(S.cur).choices.length) answer(pm(S.order[S.cur])[i]);
+  else if (e.key === "ArrowRight") $("btnNext").click();
+  else if (e.key === "ArrowLeft") go(S.cur-1);
+  else if (k === "F") $("btnFlag").click();
+});
+window.addEventListener("beforeunload", e => { if (S && !S.submitted) { e.preventDefault(); e.returnValue = ""; } });
+function netStatus(){ const on = navigator.onLine; $("net").textContent = on ? "Online · works offline" : "Offline mode"; $("net").classList.toggle("off", !on); }
+function syncInfo(){
+  const p = MB.results().filter(r => !r.sent).length, url = bank && bank.settings && bank.settings.resultsUrl;
+  $("syncInfo").textContent = !url ? `${MB.results().length} result(s) saved on this computer` : p ? `${p} result(s) waiting to send` : "All results sent";
+}
+window.addEventListener("online", () => { netStatus(); MB.sync(bank).then(() => { syncInfo(); if (S && S.submitted) renderDone(); }); });
+window.addEventListener("offline", netStatus);
+
+/* ---------- Boot ---------- */
+bank = validBank(window.QUESTION_BANK) ? window.QUESTION_BANK : null;
+netStatus();
+if (bank) {
+  $("bankInfo").textContent = `${bank.exams.length} exam(s) loaded` + (bank.updated ? ` · updated ${bank.updated}` : "");
+  if (rosterOn()) { $("nameRow").classList.add("hidden"); $("pinRow").classList.remove("hidden");
+    $("instr1").textContent = "Enter your student number and the PIN your teacher gave you, then the exam code your proctor announces."; }
+  syncInfo(); MB.sync(bank).then(syncInfo); setInterval(() => MB.sync(bank).then(syncInfo), 60000);
+} else {
+  $("btnStart").disabled = true;
+  $("loginErr").textContent = "The questions file (questions.js) is missing or damaged. Ask your teacher to put a questions.js made on the Teacher page in the same folder as this page.";
+}
+try { const saved = JSON.parse(localStorage.getItem(LS_SESSION)); if (saved && saved.exam) S = saved; } catch(e){}
+if (S) {
+  $("who").innerHTML = `<b>${esc(S.name)}</b><br>No. ${esc(S.id)}`; $("who").classList.remove("hidden");
+  if (S.submitted) renderDone();
+  else if (Date.now() >= S.endsAt) { enterExam(); submit(true); }
+  else { enterExam(); modal("Welcome back", `<p>Your examination was restored, ${esc(S.name)}. All saved answers are intact and the timer has continued.</p>`, [{label:"Continue"}]); }
+}
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
