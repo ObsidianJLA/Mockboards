@@ -5,23 +5,23 @@ window.QUESTION_BANK = {
  "settings": {
   "resultsUrl": "https://script.google.com/macros/s/AKfycbzdIZyAqifjG9Rl99QIfaZgs8tp5U5fOQy5YYIFW7AYaqJD5pygYTXpwXPPBKate9YAMQ/exec",
   "roster": {
-   "salt": "MS5T3ZDE2F72",
+   "salt": "U4YKNV8BYB8J",
    "entries": {
-    "8e88d4e96561229021eea862399a81fb95d299b3e0a0d1ad5be537d7854e82d9": {
+    "0257a98aaba83f86b3dcb42be82b8425215fe03b62b80a2b27d477092463e0b4": {
      "s": "RCh",
-     "n": "urnVYo/3KAaCokwXPcc4DdFwSOUaLx8="
+     "n": "1bEBcZXOpV5l3rP2Yiy0r4sJb1BppEA="
     },
-    "8e4c7c11c7f9e69344f48363b8cf208658f3c342bb3ed53c028144224af4a44a": {
+    "7e16588e3056cd3a2c82f4ef84724e7d53497e21cd546c3a3d99de5de7040963": {
      "s": "RCh",
-     "n": "6p0vUdhYSmAbe4Ta/V/NjO5f9Rhd99Nusw=="
+     "n": "liecenKXrGGV/cReO+X1RgtrWh9SnFs4uw=="
     },
-    "f3957d144ce2d60b16a7aee02ee148b1f048dc28dae52e65cdb4e63531b967db": {
+    "dc16808c191c3cd0769934249b05ff7c30735a159395da5b1d2b563b6df87325": {
      "s": "RCh",
-     "n": "bQ74Z2MtofsCtViRAaRlWYkiZRRx"
+     "n": "iXywMa2B+bgbmtIzM0Be+Zkatgvk"
     },
-    "fb7cbe9c43368d008b37a0a5320a900cc47f30fe1943ea6b967c0fdce95388f1": {
+    "3f85802826bae73c84e183030b84e5408d5bd843cd1b5a8e221e6042fab62451": {
      "s": "RCh.",
-     "n": "EcV0GxxO2g4Vz/2NiyY+J3M4CHcZGP0="
+     "n": "L46nVW1u6kMeP0AecrcaHP8cgJ1yK6w="
     }
    }
   }
@@ -30,7 +30,7 @@ window.QUESTION_BANK = {
   {
    "id": "chem-193-biochemistry-c3-mwhg-bb53",
    "title": "Chem 193 – Biochemistry C3",
-   "code": "CHEM191",
+   "code": "CHEM193",
    "date": "2026-12-17",
    "start": "10:00",
    "end": "23:59",
